@@ -25,6 +25,7 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     phone: str = Field(min_length=5, max_length=30)
+    blood_group: str
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -47,6 +48,7 @@ def user_response(user: User) -> dict:
         "full_name": user.full_name,
         "email": user.email,
         "phone": user.phone,
+        "blood_group": user.blood_group,
         "role": user.role,
     }
 
@@ -84,6 +86,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         full_name=full_name,
         email=email,
         phone=phone,
+        blood_group=payload.blood_group,
         password_hash=hash_password(payload.password),
         role="donor"
     )
@@ -122,11 +125,11 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             detail="Incorrect email or password.",
             headers={"WWW-Authenticate": "Bearer"}
         )
-
     return {
-        "access_token": create_access_token(str(user.id), user.role),
-        "token_type": "bearer"
-    }
+    "access_token": create_access_token(str(user.id), user.role),
+    "token_type": "bearer",
+    "user": user_response(user)
+}
 
 
 def get_current_user(

@@ -22,6 +22,7 @@ class User(Base):
     full_name = Column(String, nullable=False)
     email = Column(String, nullable=False, index=True)
     phone = Column(String, nullable=False, index=True)
+    blood_group = Column(String, nullable=True)
     password_hash = Column(Text, nullable=False)
     role = Column(String, nullable=False, default="donor")
     created_at = Column(DateTime, default=datetime.utcnow)
